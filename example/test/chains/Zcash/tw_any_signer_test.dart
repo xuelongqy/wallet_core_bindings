@@ -17,7 +17,7 @@ void main() {
     const coin = TWCoinType.Zcash;
 
     // Tests the BitcoinV2 API through the legacy `SigningInput`.
-    // Successfully broadcasted: https://explorer.zcha.in/transactions/ec9033381c1cc53ada837ef9981c03ead1c7c41700ff3a954389cfaddc949256
+    // Successfully broadcasted: https://zecblock.com/tx/ec9033381c1cc53ada837ef9981c03ead1c7c41700ff3a954389cfaddc949256
     test('SignSapplingV2', () {
       final privateKey = parse_hex(
           "a9684f5bebd0e1208aae2e02bc9e9163bd1965ad23d8538644e1df8b99b99559");

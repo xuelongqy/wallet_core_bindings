@@ -13,7 +13,7 @@ void main() {
 
     test('SaplingSigning', () {
       // tx on mainnet
-      // https://explorer.zcha.in/transactions/ec9033381c1cc53ada837ef9981c03ead1c7c41700ff3a954389cfaddc949256
+      // https://zecblock.com/tx/ec9033381c1cc53ada837ef9981c03ead1c7c41700ff3a954389cfaddc949256
       const amount = 488000;
       const fee = 6000;
 
@@ -85,7 +85,7 @@ void main() {
 
     test('BlossomSigning', () {
       // tx on mainnet
-      // https://explorer.zcha.in/transactions/387939ff8eb07dd264376eeef2e126394ab139802b1d80e92b21c1a2ae54fe92
+      // https://zecblock.com/tx/387939ff8eb07dd264376eeef2e126394ab139802b1d80e92b21c1a2ae54fe92
       const amount = 17615;
       const fee = 10000;
       const toAddress = "t1biXYN8wJahR76SqZTe1LBzTLf3JAsmT93";
