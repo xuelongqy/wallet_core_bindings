@@ -15,7 +15,7 @@ void main() {
 
     test('CompileWithSignatures', () {
       // tx on mainnet
-      // https://explorer.zcha.in/transactions/387939ff8eb07dd264376eeef2e126394ab139802b1d80e92b21c1a2ae54fe92
+      // https://zecblock.com/tx/387939ff8eb07dd264376eeef2e126394ab139802b1d80e92b21c1a2ae54fe92
       const amount = 17615;
       const fee = 10000;
       const toAddress = "t1biXYN8wJahR76SqZTe1LBzTLf3JAsmT93";
