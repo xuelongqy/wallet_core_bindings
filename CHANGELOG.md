@@ -15,6 +15,27 @@ Packages with breaking changes:
 
 Packages with other changes:
 
+ - [`wallet_core_bindings_libs` - `v4.11.2`](#wallet_core_bindings_libs---v4112)
+
+---
+
+#### `wallet_core_bindings_libs` - `v4.11.2`
+
+ - **FEAT**: Sync wallet-core 4.11.2.
+
+
+## 2026-12-29
+
+### Changes
+
+---
+
+Packages with breaking changes:
+
+ - There are no breaking changes in this release.
+
+Packages with other changes:
+
  - [`wallet_core_bindings_wasm_assets` - `v4.11.2`](#wallet_core_bindings_wasm_assets---v4112)
 
 ---
