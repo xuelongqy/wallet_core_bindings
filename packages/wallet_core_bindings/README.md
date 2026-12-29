@@ -20,6 +20,19 @@ Dart bindings for [Trust Wallet Core](https://github.com/trustwallet/wallet-core
 - Combined with Dart GC, there is no need to control memory.
 - Update the TrustWalletCore version synchronously and keep the APIs consistent.
 
+## Upgrading to 4.11.2
+
+Upgrade the Dart packages and Wallet Core binaries together. This release removes
+`TWStarkWare`, `TWStarkExMessageSigner`, `TWEthereumMessageSigner.signMessageImmutableX`
+and both `Starkex` enum entries. `TWCurve.None` now has value 6.
+
+Cardano derivation requires an empty BIP39 passphrase. A refused HD wallet
+derivation throws. Do not silently retry with an empty passphrase.
+
+Use `TWAnySigner.signWithPrivateKey` with a key-free signing input. For raw
+Solana messages, `TWSolanaMessageSigner.signMessage` returns `null` when the
+bytes represent a transaction message.
+
 ## Upgrading to 4.10.0
 
 `TWTezosMessageSigner.signMessage` now returns `String?`. Handle `null` for invalid hex or a missing `0x05` watermark. Build an off-chain payload with `formatMessage` followed by `inputToPayload`.
@@ -33,13 +46,13 @@ There are two ways to use wallet_core_bindings, Native and Web Assembly. Please 
 |   iOS    |   ✔️   |      ✔️      |            ✔️             |
 |  macOS   |   ✔️   |      ✔️      |            ✔️             |
 |  Linux   |   ✔️   |      ✔️      |            ✔️             |
-| Windows  |   ❌️   |      ✔️      |            ❌️             |
+| Windows x64 |   ✔️   |      ✔️      |            ✔️             |
 |   Web    |   ❌️   |      ✔️      |            ❌️             |
 
 ### Native
 The native features of the platform rely on the dynamic library compiled by [Wallet Core](https://github.com/trustwallet/wallet-core), Binding with [dart:ffi](https://dart.dev/interop/c-interop).
-* wallet_core_bindings_libs contains native dynamic libraries. Windows is not supported at present.
-* For more information, see [wallet_core_bindings_libs](https://github.com/xuelongqy/wallet_core_bindings/tree/main/wallet_core_bindings_libs).
+* wallet_core_bindings_libs supports Windows x64. Apple builds use Swift Package Manager and require iOS 15 or macOS 12.
+* For more information, see [wallet_core_bindings_libs](https://github.com/xuelongqy/wallet_core_bindings/tree/main/packages/wallet_core_bindings_libs).
 ```yaml
 dependencies:
   wallet_core_bindings: version
@@ -58,7 +71,7 @@ void main() async {
 ```
 ### Web Assembly
 Build WalletCore for WASM，Binding with [WASI](https://github.com/WebAssembly/WASI) [wasi_snapshot_preview1](https://github.com/WebAssembly/WASI/blob/main/legacy/preview1/docs.md) and [wasm_run](https://github.com/juancastillo0/wasm_run).
-* It is suitable for use on platforms that do not support native, such as Web and Windows. However, wasm itself has strong cross-platform features and is not limited to these two platforms.
+* Use WebAssembly on the web or as an alternative backend on native platforms.
 ```yaml
 dependencies:
   wasm_run_flutter: version
