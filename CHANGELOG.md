@@ -11,6 +11,27 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 Packages with breaking changes:
 
+ - There are no breaking changes in this release.
+
+Packages with other changes:
+
+ - [`wallet_core_bindings_native` - `v4.11.2`](#wallet_core_bindings_native---v4112)
+
+---
+
+#### `wallet_core_bindings_native` - `v4.11.2`
+
+ - **FEAT**: Sync wallet-core 4.11.2.
+
+
+## 2026-12-29
+
+### Changes
+
+---
+
+Packages with breaking changes:
+
  - [`wallet_core_bindings` - `v4.11.2`](#wallet_core_bindings---v4112)
 
 Packages with other changes:
