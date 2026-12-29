@@ -21,7 +21,7 @@ void main() {
       expect(id, 'polygon');
       expect(name, 'Polygon');
       expect(nativeTokenName, 'Polygon');
-      expect(symbol, 'POL');
+      expect(symbol, 'MATIC');
       expect(TWCoinTypeConfiguration.getDecimals(coin), 18);
       expect(coin.blockchain, TWBlockchain.Ethereum);
       expect(coin.p2shPrefix, 0x0);

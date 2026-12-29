@@ -33,7 +33,7 @@ set(CMAKE_CXX_VISIBILITY_PRESET hidden) -> set(CMAKE_CXX_VISIBILITY_PRESET defau
 
 ### iOS and macOS
 
-Wallet Core 4.9.3 requires iOS 15 or macOS 12. This plugin supports Apple
+Wallet Core 4.11.2 requires iOS 15 or macOS 12. This plugin supports Apple
 builds through Flutter's Swift Package Manager integration only (introduced in
 Flutter 3.24). Recent Flutter SDKs support the per-project configuration used
 by this repository's examples:
@@ -46,7 +46,6 @@ flutter:
 
 Earlier Flutter SDKs with Swift Package Manager support use
 `flutter config --enable-swift-package-manager` instead of this pubspec field.
-The current examples are validated with Flutter 3.47.2.
 
 Swift Package Manager downloads and verifies checksum-pinned XCFramework
 archives. iOS uses the official `WalletCore` and `WalletCoreSwiftProtobuf`
@@ -62,7 +61,7 @@ The plugin registers a direct Core call so the framework is linked and loaded
 before `WalletCoreBindingsNativeImpl().initialize()` uses
 `DynamicLibrary.process()`. No custom library path is needed in an Apple app.
 
-The repository's Apple host test checks all 466 public C functions, SHA-256,
+The repository's Apple host test checks all 467 public C functions, SHA-256,
 Ethereum and Solana addresses, and random private-key generation through the
 default native backend:
 

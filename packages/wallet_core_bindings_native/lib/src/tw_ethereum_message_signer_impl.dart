@@ -24,10 +24,40 @@ class TWEthereumMessageSignerImpl extends TWEthereumMessageSignerInterface {
   }
 
   @override
-  int signMessageImmutableX(int privateKey, int message) {
-    return bindings.TWEthereumMessageSignerSignMessageImmutableX(
+  int signBizUserOpHash(
+    int privateKey,
+    int chainId,
+    int codeAddress,
+    int codeName,
+    int codeVersion,
+    int typeHash,
+    int domainSeparatorHash,
+    int userOpHash,
+  ) {
+    return bindings.TWEthereumMessageSignerSignBizUserOpHash(
       Pointer.fromAddress(privateKey),
-      Pointer.fromAddress(message),
+      Pointer.fromAddress(chainId),
+      Pointer.fromAddress(codeAddress),
+      Pointer.fromAddress(codeName),
+      Pointer.fromAddress(codeVersion),
+      Pointer.fromAddress(typeHash),
+      Pointer.fromAddress(domainSeparatorHash),
+      Pointer.fromAddress(userOpHash),
+    ).address;
+  }
+
+  @override
+  int signEip7702Authorization(
+    int privateKey,
+    int chainId,
+    int contractAddress,
+    int nonce,
+  ) {
+    return bindings.TWEthereumMessageSignerSignEip7702Authorization(
+      Pointer.fromAddress(privateKey),
+      Pointer.fromAddress(chainId),
+      Pointer.fromAddress(contractAddress),
+      Pointer.fromAddress(nonce),
     ).address;
   }
 

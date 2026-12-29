@@ -154,38 +154,9 @@ void main() {
       expect(
           TWEthereumMessageSigner.verifyMessage(pubKey, msg, signature), true);
     });
-
-    test('SignMessageAndVerifyImmutableX', () {
-      final ethKey = TWPrivateKey.createWithHexString(
-          '03a9ca895dca1623c7dfd69693f7b4111f5d819d2e145536e0b03c136025a25d');
-      const msg =
-          'Only sign this request if you’ve initiated an action with Immutable X.\n\nFor internal use:\nbd717ba31dca6e0f3f136f7c4197babce5f09a9f25176044c0b3112b1b6017a3';
-      final signature =
-          TWEthereumMessageSigner.signMessageImmutableX(ethKey, msg);
-      final pubKey =
-          ethKey.getPublicKeyByType(TWPublicKeyType.SECP256k1Extended);
-      expect(
-          TWEthereumMessageSigner.verifyMessage(pubKey, msg, signature), true);
-    });
   });
 
   group('TWEthereumMessageSigner', () {
-    test('SignAndVerifyImmutableX', () {
-      const privKeyData =
-          "3b0a61f46fdae924007146eacb6db6642de7a5603ad843ec58e10331d89d4b84";
-      final ethKey = TWPrivateKey.createWithHexString(privKeyData);
-      const msg =
-          "Only sign this request if you’ve initiated an action with Immutable X.\n\nFor internal use:\nbd717ba31dca6e0f3f136f7c4197babce5f09a9f25176044c0b3112b1b6017a3";
-
-      final pubKey = ethKey.getPublicKey(TWCoinType.Ethereum);
-      final signature =
-          TWEthereumMessageSigner.signMessageImmutableX(ethKey, msg);
-      expect(signature,
-          '32cd5a58f3419fc5db672e3d57f76199b853eda0856d491b38f557b629b0a0814ace689412bf354a1af81126d2749207dffae8ae8845160f33948a6b787e17ee01');
-      expect(
-          TWEthereumMessageSigner.verifyMessage(pubKey, msg, signature), true);
-    });
-
     test('SignAndVerifyLegacy', () {
       const privKeyData =
           "03a9ca895dca1623c7dfd69693f7b4111f5d819d2e145536e0b03c136025a25d";

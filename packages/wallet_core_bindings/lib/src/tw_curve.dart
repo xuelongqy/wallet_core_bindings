@@ -8,8 +8,7 @@ enum TWCurve {
   Curve25519(3),
   NIST256p1(4),
   ED25519ExtendedCardano(5),
-  Starkex(6),
-  None(7);
+  None(6);
 
   final int value;
 

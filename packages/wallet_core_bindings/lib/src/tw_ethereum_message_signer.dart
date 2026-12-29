@@ -49,19 +49,55 @@ class TWEthereumMessageSigner {
         ),
       ).value!;
 
-  /// Sign a message with Immutable X msg type.
+  /// Signs a Biz user operation for the Ethereum address of [privateKey].
   ///
-  /// \param [privateKey] the private key used for signing
-  /// \param [message] A custom message which is input to the signing.
-  /// \returns the signature, Hex-encoded. On invalid input empty string is returned. Returned object needs to be deleted after use.
-  static String signMessageImmutableX(
-          TWPrivateKey privateKey, String message) =>
-      TWString.fromPointer(
-        _ethereumMessageSignerImpl.signMessageImmutableX(
-          privateKey.pointer,
-          TWString(message).pointer,
-        ),
-      ).value!;
+  /// [chainId] is big-endian. Returns the 65-byte signature (r, s, v) or
+  /// null for invalid input.
+  static Uint8List? signBizUserOpHash({
+    required TWPrivateKey privateKey,
+    required Uint8List chainId,
+    required String codeAddress,
+    required String codeName,
+    required String codeVersion,
+    required String typeHash,
+    required String domainSeparatorHash,
+    required String userOpHash,
+  }) {
+    if (privateKey.pointer == 0) return null;
+    return TWData.fromPointer(
+      _ethereumMessageSignerImpl.signBizUserOpHash(
+        privateKey.pointer,
+        TWData(chainId).pointer,
+        TWString(codeAddress).pointer,
+        TWString(codeName).pointer,
+        TWString(codeVersion).pointer,
+        TWString(typeHash).pointer,
+        TWString(domainSeparatorHash).pointer,
+        TWString(userOpHash).pointer,
+      ),
+    ).bytes();
+  }
+
+  /// Signs an EIP-7702 delegation to [contractAddress].
+  ///
+  /// [chainId] and [nonce] are big-endian. Returns signed authorization JSON
+  /// or null for invalid input, including a zero or empty chain ID.
+  static String? signEip7702Authorization({
+    required TWPrivateKey privateKey,
+    required Uint8List chainId,
+    required String contractAddress,
+    required Uint8List nonce,
+  }) {
+    if (privateKey.pointer == 0) return null;
+    return TWString.fromPointer(
+      _ethereumMessageSignerImpl.signEip7702Authorization(
+        privateKey.pointer,
+        TWData(chainId).pointer,
+        TWString(contractAddress).pointer,
+        TWData(nonce).pointer,
+      ),
+    ).value;
+  }
 
   /// Sign a message with Eip-155 msg type.
   ///

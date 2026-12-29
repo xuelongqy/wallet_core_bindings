@@ -3,6 +3,12 @@ part of '../wallet_core_bindings.dart';
 class TWSolanaTransaction {
   TWSolanaTransaction._();
 
+  /// Returns true for an exact legacy or v0 transaction message, or when the
+  /// bytes cannot be read. Use [TWSolanaMessageSigner] to sign raw messages
+  /// with this check enforced by Wallet Core.
+  static bool isTransactionMessage(Uint8List message) =>
+      _solanaTransactionImpl.isTransactionMessage(TWData(message).pointer);
+
   /// Decode Solana transaction, update the recent blockhash and re-sign the transaction.
   ///
   /// # Warning

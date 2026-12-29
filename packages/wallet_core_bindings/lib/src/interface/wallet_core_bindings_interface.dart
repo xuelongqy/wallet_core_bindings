@@ -152,14 +152,11 @@ abstract class WalletCoreBindingsInterface {
   /// [TWSolanaAddress] interface.
   late TWSolanaAddressInterface solanaAddress;
 
+  /// [TWSolanaMessageSigner] interface.
+  late TWSolanaMessageSignerInterface solanaMessageSigner;
+
   /// [TWSolanaTransaction] interface.
   late TWSolanaTransactionInterface solanaTransaction;
-
-  /// [TWStarkExMessageSigner] interface.
-  late TWStarkExMessageSignerInterface starkExMessageSigner;
-
-  /// [TWStarkWare] interface.
-  late TWStarkWareInterface starkWare;
 
   /// [TWStoredKey] interface.
   late TWStoredKeyInterface storedKey;
@@ -425,17 +422,13 @@ TWSegwitAddressInterface get _segwitAddressImpl =>
 TWSolanaAddressInterface get _solanaAddressImpl =>
     WalletCoreBindingsInterface.instance.solanaAddress;
 
+/// [TWSolanaMessageSigner] implement.
+TWSolanaMessageSignerInterface get _solanaMessageSignerImpl =>
+    WalletCoreBindingsInterface.instance.solanaMessageSigner;
+
 /// [TWSolanaTransaction] implement.
 TWSolanaTransactionInterface get _solanaTransactionImpl =>
     WalletCoreBindingsInterface.instance.solanaTransaction;
-
-/// [TWStarkExMessageSigner] implement.
-TWStarkExMessageSignerInterface get _starkExMessageSignerImpl =>
-    WalletCoreBindingsInterface.instance.starkExMessageSigner;
-
-/// [TWStarkWare] implement.
-TWStarkWareInterface get _starkWareImpl =>
-    WalletCoreBindingsInterface.instance.starkWare;
 
 /// [TWStoredKey] implement.
 TWStoredKeyInterface get _storedKeyImpl =>

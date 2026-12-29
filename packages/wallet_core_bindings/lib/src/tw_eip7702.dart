@@ -6,7 +6,7 @@ class TWEip7702 {
 
   /// Signs an Authorization hash in [EIP-7702 format](https://eips.ethereum.org/EIPS/eip-7702)
   ///
-  /// \param [chainId] The chain ID of the user.
+  /// \param [chainId] The chain ID, which must be nonzero and nonempty.
   /// \param [contractAddress] The address of the smart contract wallet.
   /// \param [nonce] The nonce of the user.
   /// \param [privateKey] The private key of the user.
@@ -27,7 +27,7 @@ class TWEip7702 {
   /// Computes an Authorization hash in [EIP-7702 format](https://eips.ethereum.org/EIPS/eip-7702)
   /// `keccak256('0x05' || rlp([chain_id, address, nonce]))`.
   ///
-  /// \param [chainId] The chain ID of the user.
+  /// \param [chainId] The chain ID, which must be nonzero and nonempty.
   /// \param [contractAddress] The address of the smart contract wallet.
   /// \param [nonce] The nonce of the user.
   /// \return The authorization hash.

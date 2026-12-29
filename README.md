@@ -20,6 +20,19 @@ Dart bindings for [Trust Wallet Core](https://github.com/trustwallet/wallet-core
 - Combined with Dart GC, there is no need to control memory.
 - Update the TrustWalletCore version synchronously and keep the APIs consistent.
 
+## Upgrading to 4.11.2
+
+Upgrade the Dart packages and Wallet Core binaries together. This release removes
+`TWStarkWare`, `TWStarkExMessageSigner`, `TWEthereumMessageSigner.signMessageImmutableX`
+and both `Starkex` enum entries. `TWCurve.None` now has value 6.
+
+Cardano derivation requires an empty BIP39 passphrase. A refused HD wallet
+derivation throws. Do not silently retry with an empty passphrase.
+
+Use `TWAnySigner.signWithPrivateKey` with a key-free signing input. For raw
+Solana messages, `TWSolanaMessageSigner.signMessage` returns `null` when the
+bytes represent a transaction message.
+
 ## Getting Started
 There are two ways to use wallet_core_bindings, Native and Web Assembly. Please follow the instructions below to make your choice.
 
@@ -33,7 +46,7 @@ There are two ways to use wallet_core_bindings, Native and Web Assembly. Please 
 |   Web    |   ❌️   |      ✔️      |            ❌️             |
 
 ### Native
-Wallet Core 4.9.3 requires iOS 15 or macOS 12 for native Apple builds.
+Wallet Core 4.11.2 requires iOS 15 or macOS 12 for native Apple builds.
 The Apple plugin uses Swift Package Manager only; enable Flutter's Swift Package
 Manager integration before building. See the [Apple setup](packages/wallet_core_bindings_libs/README.md#ios-and-macos).
 

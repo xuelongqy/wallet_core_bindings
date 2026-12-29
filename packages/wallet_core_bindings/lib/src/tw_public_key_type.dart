@@ -9,8 +9,7 @@ enum TWPublicKeyType {
   ED25519(4),
   ED25519Blake2b(5),
   CURVE25519(6),
-  ED25519Cardano(7),
-  Starkex(8);
+  ED25519Cardano(7);
 
   final int value;
 

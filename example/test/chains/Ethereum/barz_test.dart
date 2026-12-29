@@ -460,6 +460,25 @@ void main() async {
         nonce: nonce,
         privateKey: privateKey,
       );
+      final key = TWPrivateKey.createWithHexString(privateKey);
+      expect(
+        TWEthereumMessageSigner.signEip7702Authorization(
+          privateKey: key,
+          chainId: chainId,
+          contractAddress: contractAddress,
+          nonce: nonce,
+        ),
+        signedAuthorization,
+      );
+      expect(
+        TWEthereumMessageSigner.signEip7702Authorization(
+          privateKey: key,
+          chainId: intToBytes(0),
+          contractAddress: contractAddress,
+          nonce: nonce,
+        ),
+        isNull,
+      );
       final json = jsonDecode(signedAuthorization!);
       // Verified with viem
       expect(json['chainId'], '0x${hex(chainId)}');
@@ -531,6 +550,46 @@ void main() async {
         hex(encodedHash!),
         'c63891abc38f7a991f89ad7cb6d7e53543627b0536c3f5e545b736756c971635',
       );
+    });
+
+    test('SignBizUserOpHash binds the sender to the private key', () {
+      const privateKey =
+          "0x947dd69af402e7f48da1b845dfc1df6be593d01a0d8274bd03ec56712e7164e8";
+      final key = TWPrivateKey.createWithHexString(privateKey);
+      final chainId = intToBytes(56);
+      const codeAddress = "0x2e234DAe75C793f67A35089C9d99245E1C58470b";
+      const typeHash =
+          "0x4f51e7a567f083a31264743067875fc6a7ae45c32c5bd71f6a998c4625b13867";
+      const domainSeparatorHash =
+          "0xd87cd6ef79d4e2b95e15ce8abf732db51ec771f1ca2edccf22a46c729ac56472";
+      const userOpHash =
+          "0xf177858c1c500e51f38ffe937bed7e4d3a8678725900be4682d3ce04d97071eb";
+      final encoded = TWBiz.getEncodedHash(
+        chainId: chainId,
+        codeAddress: codeAddress,
+        codeName: "Biz",
+        codeVersion: "v1.0.0",
+        typeHash: typeHash,
+        domainSeparatorHash: domainSeparatorHash,
+        sender: TWCoinType.Ethereum.deriveAddress(key),
+        userOpHash: userOpHash,
+      );
+      final expected = TWBiz.getSignedHash(
+        hash: '0x${hex(encoded!)}',
+        privateKey: privateKey,
+      );
+      final signature = TWEthereumMessageSigner.signBizUserOpHash(
+        privateKey: key,
+        chainId: chainId,
+        codeAddress: codeAddress,
+        codeName: "Biz",
+        codeVersion: "v1.0.0",
+        typeHash: typeHash,
+        domainSeparatorHash: domainSeparatorHash,
+        userOpHash: userOpHash,
+      );
+      expect(signature, hasLength(65));
+      expect(signature, expected);
     });
 
     test('GetSignedHash', () {

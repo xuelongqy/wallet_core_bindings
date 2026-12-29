@@ -19,10 +19,39 @@ class TWEthereumMessageSignerImpl extends TWEthereumMessageSignerInterface {
   }
 
   @override
-  int signMessageImmutableX(int privateKey, int message) {
+  int signBizUserOpHash(
+    int privateKey,
+    int chainId,
+    int codeAddress,
+    int codeName,
+    int codeVersion,
+    int typeHash,
+    int domainSeparatorHash,
+    int userOpHash,
+  ) {
+    final func = wasm.getFunction('TWEthereumMessageSignerSignBizUserOpHash')!;
+    return func([
+      privateKey,
+      chainId,
+      codeAddress,
+      codeName,
+      codeVersion,
+      typeHash,
+      domainSeparatorHash,
+      userOpHash
+    ]).first as int;
+  }
+
+  @override
+  int signEip7702Authorization(
+    int privateKey,
+    int chainId,
+    int contractAddress,
+    int nonce,
+  ) {
     final func =
-        wasm.getFunction('TWEthereumMessageSignerSignMessageImmutableX')!;
-    return func([privateKey, message]).first as int;
+        wasm.getFunction('TWEthereumMessageSignerSignEip7702Authorization')!;
+    return func([privateKey, chainId, contractAddress, nonce]).first as int;
   }
 
   @override

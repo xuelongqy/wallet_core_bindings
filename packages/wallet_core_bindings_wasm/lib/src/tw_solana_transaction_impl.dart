@@ -7,6 +7,12 @@ class TWSolanaTransactionImpl extends TWSolanaTransactionInterface {
   TWSolanaTransactionImpl(this.wasm);
 
   @override
+  bool isTransactionMessage(int message) {
+    final func = wasm.getFunction('TWSolanaTransactionIsTransactionMessage')!;
+    return func([message]).first as int != 0;
+  }
+
+  @override
   int updateBlockhashAndSign(
       int encodedTx, int recentBlockhash, int privateKeys) {
     final func = wasm.getFunction('TWSolanaTransactionUpdateBlockhashAndSign')!;

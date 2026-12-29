@@ -551,7 +551,8 @@ class Input extends $pb.GeneratedMessage {
   @$pb.TagNumber(3)
   Withdraw ensureWithdraw() => $_ensure(2);
 
-  /// Optional smart contract address for EVM-based chains
+  /// Optional smart contract address for EVM-based chains.
+  /// The transaction is sent to this address; only its format is validated, so it must come from a trusted source.
   @$pb.TagNumber(4)
   $core.String get smartContractAddress => $_getSZ(3);
   @$pb.TagNumber(4)

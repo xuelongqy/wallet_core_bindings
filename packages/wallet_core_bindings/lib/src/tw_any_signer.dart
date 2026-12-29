@@ -14,6 +14,25 @@ class TWAnySigner {
         coin.value,
       )).bytes()!;
 
+  /// Signs a serialized transaction without copying [key] into [input].
+  ///
+  /// Supports EVM, Tron, Solana and Bitcoin-family signing_v2 inputs with a
+  /// matching coin_type. Returns null for an unsupported coin, malformed input
+  /// or an input carrying a private key. Check the returned SigningOutput for
+  /// chain-specific errors.
+  static Uint8List? signWithPrivateKey(
+    Uint8List input,
+    TWCoinType coin,
+    TWPrivateKey key,
+  ) {
+    if (key.pointer == 0) return null;
+    return TWData.fromPointer(_anySignerImpl.signWithPrivateKey(
+      TWData(input).pointer,
+      coin.value,
+      key.pointer,
+    )).bytes();
+  }
+
   /// Signs a transaction specified by the JSON representation of signing input, coin type and a private key, returning the JSON representation of the signing output.
   ///
   /// \param [json] JSON representation of a signing input

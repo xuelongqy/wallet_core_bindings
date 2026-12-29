@@ -16,13 +16,13 @@ let package = Package(
         ),
         .binaryTarget(
             name: "WalletCore",
-            url: "https://github.com/trustwallet/wallet-core/releases/download/4.10.0/WalletCore.xcframework.zip",
-            checksum: "edd5dc6d32ae674252c5f4f016939d325d0618afa30c278f71b47b3d93c97293"
+            url: "https://github.com/trustwallet/wallet-core/releases/download/4.11.2/WalletCore.xcframework.zip",
+            checksum: "985c21c656f5543e33eb075ad4c05b065ab885f8788edd1446c55343bb24833e"
         ),
         .binaryTarget(
             name: "WalletCoreSwiftProtobuf",
-            url: "https://github.com/trustwallet/wallet-core/releases/download/4.10.0/WalletCoreSwiftProtobuf.xcframework.zip",
-            checksum: "246a72cd03d4c470cc17b3e71be686e495fc40224baa3361ccfe6bae9c890f9f"
+            url: "https://github.com/trustwallet/wallet-core/releases/download/4.11.2/WalletCoreSwiftProtobuf.xcframework.zip",
+            checksum: "032c33e682cdd19850d19c4f0525b920c2e0f411fa52f1f36855d707533efb12"
         )
     ]
 )

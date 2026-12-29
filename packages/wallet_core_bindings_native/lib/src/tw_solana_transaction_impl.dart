@@ -7,6 +7,13 @@ class TWSolanaTransactionImpl extends TWSolanaTransactionInterface {
   TWSolanaTransactionImpl(this.bindings);
 
   @override
+  bool isTransactionMessage(int message) {
+    return bindings.TWSolanaTransactionIsTransactionMessage(
+      Pointer.fromAddress(message),
+    );
+  }
+
+  @override
   int updateBlockhashAndSign(
       int encodedTx, int recentBlockhash, int privateKeys) {
     return bindings.TWSolanaTransactionUpdateBlockhashAndSign(

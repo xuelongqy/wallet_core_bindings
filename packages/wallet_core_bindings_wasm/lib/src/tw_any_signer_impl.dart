@@ -19,6 +19,12 @@ class TWAnySignerImpl extends TWAnySignerInterface {
   }
 
   @override
+  int signWithPrivateKey(int input, int coin, int key) {
+    final func = wasm.getFunction('TWAnySignerSignWithPrivateKey')!;
+    return func([input, coin, key]).first as int;
+  }
+
+  @override
   int signJSON(int input, int key, int coin) {
     final func = wasm.getFunction('TWAnySignerSignJSON')!;
     return func([input, key, coin]).first as int;

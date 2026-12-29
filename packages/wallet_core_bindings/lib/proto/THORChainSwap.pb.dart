@@ -379,7 +379,9 @@ class SwapInput extends $pb.GeneratedMessage {
   @$pb.TagNumber(4)
   void clearToAddress() => $_clearField(4);
 
-  /// ThorChainSwap vault, on the source chain. Should be queried afresh, as it may change
+  /// ThorChainSwap vault, on the source chain. Should be queried afresh, as it may change.
+  /// The swapped funds are sent here. Only its address format is validated: the caller must obtain it
+  /// from a trusted source (e.g. agreeing responses from several independent THORNodes) and abort on mismatch.
   @$pb.TagNumber(5)
   $core.String get vaultAddress => $_getSZ(4);
   @$pb.TagNumber(5)
@@ -389,7 +391,8 @@ class SwapInput extends $pb.GeneratedMessage {
   @$pb.TagNumber(5)
   void clearVaultAddress() => $_clearField(5);
 
-  /// ThorChain router, only in case of Ethereum source network
+  /// ThorChain router, only in case of Ethereum source network. Required for token deposits.
+  /// Same trust requirements as `vault_address`: only its address format is validated.
   @$pb.TagNumber(6)
   $core.String get routerAddress => $_getSZ(5);
   @$pb.TagNumber(6)

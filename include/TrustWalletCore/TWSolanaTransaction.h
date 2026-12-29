@@ -83,4 +83,14 @@ TW_EXPORT_STATIC_METHOD TWString *_Nullable TWSolanaTransactionGetComputeUnitLim
 /// \return base64 encoded Solana transaction. Null if an error occurred.
 TW_EXPORT_STATIC_METHOD TWString *_Nullable TWSolanaTransactionSetComputeUnitPrice(TWString *_Nonnull encodedTx, TWString *_Nonnull price);
 
+/// Whether the bytes are exactly a Solana transaction message: a complete legacy or v0 message
+/// whose header and indexes are consistent, with no bytes before or after it. Signing such bytes
+/// as an arbitrary message would produce a signature a validator accepts for that transaction,
+/// so a message signer should refuse them.
+///
+/// \param message *non-null* byte array, the bytes to check.
+/// \return true if the bytes are a transaction message. Also true if `message` cannot be read,
+/// so that a caller refusing transaction messages fails closed.
+TW_EXPORT_STATIC_METHOD bool TWSolanaTransactionIsTransactionMessage(TWData *_Nonnull message);
+
 TW_EXTERN_C_END

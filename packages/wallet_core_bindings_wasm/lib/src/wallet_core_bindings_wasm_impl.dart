@@ -112,9 +112,8 @@ class WalletCoreBindingsWasmImpl extends WalletCoreBindingsInterface {
     publicKey = TWPublicKeyImpl(_wasm);
     segwitAddress = TWSegwitAddressImpl(_wasm);
     solanaAddress = TWSolanaAddressImpl(_wasm);
+    solanaMessageSigner = TWSolanaMessageSignerImpl(_wasm);
     solanaTransaction = TWSolanaTransactionImpl(_wasm);
-    starkExMessageSigner = TWStarkExMessageSignerImpl(_wasm);
-    starkWare = TWStarkWareImpl(_wasm);
     storedKey = TWStoredKeyImpl(_wasm);
     string = TWStringImpl(_wasm);
     tezosMessageSigner = TWTezosMessageSignerImpl(_wasm);

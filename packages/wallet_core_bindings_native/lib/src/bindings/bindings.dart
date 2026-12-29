@@ -5738,30 +5738,6 @@ class TrustWalletCoreBindings {
           ffi.Pointer<TWString>,
           ffi.Pointer<TWString>)>();
 
-  /// Generates the private stark key at the given derivation path from a valid eth signature
-  ///
-  /// \param derivationPath non-null StarkEx Derivation path
-  /// \param signature valid eth signature
-  /// \return  The private key for the specified derivation path/signature, or `nullptr` if the signature or derivation path is invalid or an internal error occurs.
-  ffi.Pointer<TWPrivateKey> TWStarkWareGetStarkKeyFromSignature(
-    ffi.Pointer<TWDerivationPath> derivationPath,
-    ffi.Pointer<TWString$1> signature,
-  ) {
-    return _TWStarkWareGetStarkKeyFromSignature(
-      derivationPath,
-      signature,
-    );
-  }
-
-  late final _TWStarkWareGetStarkKeyFromSignaturePtr = _lookup<
-      ffi.NativeFunction<
-          ffi.Pointer<TWPrivateKey> Function(ffi.Pointer<TWDerivationPath>,
-              ffi.Pointer<TWString$1>)>>('TWStarkWareGetStarkKeyFromSignature');
-  late final _TWStarkWareGetStarkKeyFromSignature =
-      _TWStarkWareGetStarkKeyFromSignaturePtr.asFunction<
-          ffi.Pointer<TWPrivateKey> Function(
-              ffi.Pointer<TWDerivationPath>, ffi.Pointer<TWString$1>)>();
-
   /// Determines if the given sig hash is single
   ///
   /// \param type sig hash type
@@ -6233,6 +6209,41 @@ class TrustWalletCoreBindings {
               ffi.Pointer<TWData$1>, ffi.UnsignedInt)>>('TWAnySignerPlan');
   late final _TWAnySignerPlan = _TWAnySignerPlanPtr.asFunction<
       ffi.Pointer<TWData$1> Function(ffi.Pointer<TWData$1>, int)>();
+
+  /// Signs a transaction specified by the signing input and coin type with `key`, so the caller never
+  /// copies the key bytes into the signing input (e.g. a key from \TWHDWalletGetKey or
+  /// \TWStoredKeyPrivateKey stays inside the library).
+  ///
+  /// The signing input must not carry a private key of its own: `key` is the only key that signs.
+  /// Supported for every EVM coin, the Bitcoin family with a `Bitcoin.Proto.SigningInput` that has
+  /// `signing_v2` set and names `coin` in `coin_type`, Tron and Solana.
+  ///
+  /// \param input The serialized data of a signing input that carries no private key.
+  /// \param coin The given coin type to sign the transaction for.
+  /// \param key Non-null pointer to the private key that signs the transaction.
+  /// \return The serialized data of a `SigningOutput` proto object, exactly as \TWAnySignerSign returns
+  /// it (an error the chain signer reports is in its `error` field), or null if the coin is not
+  /// supported, the input does not parse or the input carries a private key.
+  ffi.Pointer<TWData$1> TWAnySignerSignWithPrivateKey(
+    ffi.Pointer<TWData$1> input,
+    int coin,
+    ffi.Pointer<TWPrivateKey> key,
+  ) {
+    return _TWAnySignerSignWithPrivateKey(
+      input,
+      coin,
+      key,
+    );
+  }
+
+  late final _TWAnySignerSignWithPrivateKeyPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Pointer<TWData$1> Function(ffi.Pointer<TWData$1>, ffi.UnsignedInt,
+              ffi.Pointer<TWPrivateKey>)>>('TWAnySignerSignWithPrivateKey');
+  late final _TWAnySignerSignWithPrivateKey =
+      _TWAnySignerSignWithPrivateKeyPtr.asFunction<
+          ffi.Pointer<TWData$1> Function(
+              ffi.Pointer<TWData$1>, int, ffi.Pointer<TWPrivateKey>)>();
 
   /// Compares two addresses for equality.
   ///
@@ -6773,31 +6784,6 @@ class TrustWalletCoreBindings {
           ffi.Pointer<TWString$1> Function(
               ffi.Pointer<TWPrivateKey>, ffi.Pointer<TWString$1>)>();
 
-  /// Sign a message with Immutable X msg type.
-  ///
-  /// \param privateKey: the private key used for signing
-  /// \param message: A custom message which is input to the signing.
-  /// \returns the signature, Hex-encoded. On invalid input empty string is returned. Returned object needs to be deleted after use.
-  ffi.Pointer<TWString$1> TWEthereumMessageSignerSignMessageImmutableX(
-    ffi.Pointer<TWPrivateKey> privateKey,
-    ffi.Pointer<TWString$1> message,
-  ) {
-    return _TWEthereumMessageSignerSignMessageImmutableX(
-      privateKey,
-      message,
-    );
-  }
-
-  late final _TWEthereumMessageSignerSignMessageImmutableXPtr = _lookup<
-          ffi.NativeFunction<
-              ffi.Pointer<TWString$1> Function(
-                  ffi.Pointer<TWPrivateKey>, ffi.Pointer<TWString$1>)>>(
-      'TWEthereumMessageSignerSignMessageImmutableX');
-  late final _TWEthereumMessageSignerSignMessageImmutableX =
-      _TWEthereumMessageSignerSignMessageImmutableXPtr.asFunction<
-          ffi.Pointer<TWString$1> Function(
-              ffi.Pointer<TWPrivateKey>, ffi.Pointer<TWString$1>)>();
-
   /// Sign a message with Eip-155 msg type.
   ///
   /// \param privateKey: the private key used for signing
@@ -6826,6 +6812,105 @@ class TrustWalletCoreBindings {
       _TWEthereumMessageSignerSignMessageEip155Ptr.asFunction<
           ffi.Pointer<TWString$1> Function(
               ffi.Pointer<TWPrivateKey>, ffi.Pointer<TWString$1>, int)>();
+
+  /// Biz smart-account signature: signs the hash of \TWBizGetEncodedHash computed with `sender` = the
+  /// Ethereum address of `privateKey`, as \TWBizGetSignedHash does, so the signature can only authorize
+  /// operations of that account itself. Unlike \TWBizGetSignedHash, the key is never passed as a string.
+  ///
+  /// \param privateKey Non-null pointer to the private key used for signing
+  /// \param chainId Non-null block of data, chain id (big endian)
+  /// \param codeAddress Non-null string, Biz contract address
+  /// \param codeName Non-null string, Biz contract name
+  /// \param codeVersion Non-null string, Biz contract version
+  /// \param typeHash Non-null string, type hash
+  /// \param domainSeparatorHash Non-null string, domain separator hash
+  /// \param userOpHash Non-null string, hash to wrap (UserOperation hash or EIP-712 hash)
+  /// \returns the 65-byte signature r || s || v (v = 27/28), or null on invalid input.
+  ffi.Pointer<TWData> TWEthereumMessageSignerSignBizUserOpHash(
+    ffi.Pointer<TWPrivateKey> privateKey,
+    ffi.Pointer<TWData> chainId,
+    ffi.Pointer<TWString$1> codeAddress,
+    ffi.Pointer<TWString$1> codeName,
+    ffi.Pointer<TWString$1> codeVersion,
+    ffi.Pointer<TWString$1> typeHash,
+    ffi.Pointer<TWString$1> domainSeparatorHash,
+    ffi.Pointer<TWString$1> userOpHash,
+  ) {
+    return _TWEthereumMessageSignerSignBizUserOpHash(
+      privateKey,
+      chainId,
+      codeAddress,
+      codeName,
+      codeVersion,
+      typeHash,
+      domainSeparatorHash,
+      userOpHash,
+    );
+  }
+
+  late final _TWEthereumMessageSignerSignBizUserOpHashPtr = _lookup<
+          ffi.NativeFunction<
+              ffi.Pointer<TWData> Function(
+                  ffi.Pointer<TWPrivateKey>,
+                  ffi.Pointer<TWData>,
+                  ffi.Pointer<TWString$1>,
+                  ffi.Pointer<TWString$1>,
+                  ffi.Pointer<TWString$1>,
+                  ffi.Pointer<TWString$1>,
+                  ffi.Pointer<TWString$1>,
+                  ffi.Pointer<TWString$1>)>>(
+      'TWEthereumMessageSignerSignBizUserOpHash');
+  late final _TWEthereumMessageSignerSignBizUserOpHash =
+      _TWEthereumMessageSignerSignBizUserOpHashPtr.asFunction<
+          ffi.Pointer<TWData> Function(
+              ffi.Pointer<TWPrivateKey>,
+              ffi.Pointer<TWData>,
+              ffi.Pointer<TWString$1>,
+              ffi.Pointer<TWString$1>,
+              ffi.Pointer<TWString$1>,
+              ffi.Pointer<TWString$1>,
+              ffi.Pointer<TWString$1>,
+              ffi.Pointer<TWString$1>)>();
+
+  /// EIP-7702 authorization: delegates the account of `privateKey` to `contractAddress`, as
+  /// \TWEip7702SignAuthorization does (chain id 0, valid on every chain, is refused). Unlike
+  /// \TWEip7702SignAuthorization, the key is never passed as a string.
+  ///
+  /// \param privateKey Non-null pointer to the private key used for signing
+  /// \param chainId Non-null block of data, chain id (big endian), not zero or empty
+  /// \param contractAddress Non-null string, address of the contract the account delegates to
+  /// \param nonce Non-null block of data, account nonce (big endian)
+  /// \returns the signed authorization JSON (as \TWEip7702SignAuthorization returns it), or null on
+  /// invalid input.
+  ffi.Pointer<TWString$1> TWEthereumMessageSignerSignEip7702Authorization(
+    ffi.Pointer<TWPrivateKey> privateKey,
+    ffi.Pointer<TWData> chainId,
+    ffi.Pointer<TWString$1> contractAddress,
+    ffi.Pointer<TWData> nonce,
+  ) {
+    return _TWEthereumMessageSignerSignEip7702Authorization(
+      privateKey,
+      chainId,
+      contractAddress,
+      nonce,
+    );
+  }
+
+  late final _TWEthereumMessageSignerSignEip7702AuthorizationPtr = _lookup<
+          ffi.NativeFunction<
+              ffi.Pointer<TWString$1> Function(
+                  ffi.Pointer<TWPrivateKey>,
+                  ffi.Pointer<TWData>,
+                  ffi.Pointer<TWString$1>,
+                  ffi.Pointer<TWData>)>>(
+      'TWEthereumMessageSignerSignEip7702Authorization');
+  late final _TWEthereumMessageSignerSignEip7702Authorization =
+      _TWEthereumMessageSignerSignEip7702AuthorizationPtr.asFunction<
+          ffi.Pointer<TWString$1> Function(
+              ffi.Pointer<TWPrivateKey>,
+              ffi.Pointer<TWData>,
+              ffi.Pointer<TWString$1>,
+              ffi.Pointer<TWData>)>();
 
   /// Verify signature for a message.
   ///
@@ -7511,6 +7596,33 @@ class TrustWalletCoreBindings {
       'TWTHORChainSwapBuildSwap');
   late final _TWTHORChainSwapBuildSwap = _TWTHORChainSwapBuildSwapPtr
       .asFunction<ffi.Pointer<TWData> Function(ffi.Pointer<TWData>)>();
+
+  /// Signs the raw message bytes (ed25519, no off-chain message header), as a dApp message is signed.
+  ///
+  /// Bytes that are exactly a Solana transaction message (see \TWSolanaTransactionIsTransactionMessage)
+  /// are refused, so this function never produces a transaction signature. No other message is refused.
+  ///
+  /// \param privateKey Non-null pointer to the private key used for signing
+  /// \param message Non-null block of data, the raw message bytes
+  /// \returns the 64-byte ed25519 signature, or null if the message is a transaction message.
+  ffi.Pointer<TWData> TWSolanaMessageSignerSignMessage(
+    ffi.Pointer<TWPrivateKey> privateKey,
+    ffi.Pointer<TWData> message,
+  ) {
+    return _TWSolanaMessageSignerSignMessage(
+      privateKey,
+      message,
+    );
+  }
+
+  late final _TWSolanaMessageSignerSignMessagePtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Pointer<TWData> Function(ffi.Pointer<TWPrivateKey>,
+              ffi.Pointer<TWData>)>>('TWSolanaMessageSignerSignMessage');
+  late final _TWSolanaMessageSignerSignMessage =
+      _TWSolanaMessageSignerSignMessagePtr.asFunction<
+          ffi.Pointer<TWData> Function(
+              ffi.Pointer<TWPrivateKey>, ffi.Pointer<TWData>)>();
 
   /// Encodes data as a Base58 string, including the checksum.
   ///
@@ -12560,11 +12672,12 @@ class TrustWalletCoreBindings {
 
   /// Signs an Authorization hash in [EIP-7702 format](https://eips.ethereum.org/EIPS/eip-7702)
   ///
-  /// \param chain_id The chain ID of the user.
+  /// \param chain_id The chain ID of the user. Must not be 0 (or empty): that authorization would be
+  /// valid on every chain.
   /// \param contract_address The address of the smart contract wallet.
   /// \param nonce The nonce of the user.
   /// \param private_key The private key of the user.
-  /// \return The signed authorization.
+  /// \return The signed authorization, or null on invalid input.
   ffi.Pointer<TWString$1> TWEip7702SignAuthorization(
     ffi.Pointer<TWData> chainId,
     ffi.Pointer<TWString$1> contractAddress,
@@ -12597,10 +12710,11 @@ class TrustWalletCoreBindings {
   /// Computes an Authorization hash in [EIP-7702 format](https://eips.ethereum.org/EIPS/eip-7702)
   /// `keccak256('0x05' || rlp([chain_id, address, nonce]))`.
   ///
-  /// \param chain_id The chain ID of the user.
+  /// \param chain_id The chain ID of the user. Must not be 0 (or empty): that authorization would be
+  /// valid on every chain.
   /// \param contract_address The address of the smart contract wallet.
   /// \param nonce The nonce of the user.
-  /// \return The authorization hash.
+  /// \return The authorization hash, or null on invalid input.
   ffi.Pointer<TWData> TWEip7702GetAuthorizationHash(
     ffi.Pointer<TWData> chainId,
     ffi.Pointer<TWString$1> contractAddress,
@@ -12844,6 +12958,29 @@ class TrustWalletCoreBindings {
       _TWSolanaTransactionSetComputeUnitPricePtr.asFunction<
           ffi.Pointer<TWString> Function(
               ffi.Pointer<TWString>, ffi.Pointer<TWString>)>();
+
+  /// Whether the bytes are exactly a Solana transaction message: a complete legacy or v0 message
+  /// whose header and indexes are consistent, with no bytes before or after it. Signing such bytes
+  /// as an arbitrary message would produce a signature a validator accepts for that transaction,
+  /// so a message signer should refuse them.
+  ///
+  /// \param message *non-null* byte array, the bytes to check.
+  /// \return true if the bytes are a transaction message. Also true if `message` cannot be read,
+  /// so that a caller refusing transaction messages fails closed.
+  bool TWSolanaTransactionIsTransactionMessage(
+    ffi.Pointer<TWData$1> message,
+  ) {
+    return _TWSolanaTransactionIsTransactionMessage(
+      message,
+    );
+  }
+
+  late final _TWSolanaTransactionIsTransactionMessagePtr =
+      _lookup<ffi.NativeFunction<ffi.Bool Function(ffi.Pointer<TWData$1>)>>(
+          'TWSolanaTransactionIsTransactionMessage');
+  late final _TWSolanaTransactionIsTransactionMessage =
+      _TWSolanaTransactionIsTransactionMessagePtr.asFunction<
+          bool Function(ffi.Pointer<TWData$1>)>();
 
   /// Create a NEAR Account
   ///
@@ -13192,57 +13329,6 @@ class TrustWalletCoreBindings {
               ffi.Pointer<TWData$1>)>>('TWMessageSignerPreImageHashes');
   late final _TWMessageSignerPreImageHashes = _TWMessageSignerPreImageHashesPtr
       .asFunction<ffi.Pointer<TWData$1> Function(int, ffi.Pointer<TWData$1>)>();
-
-  /// Sign a message.
-  ///
-  /// \param privateKey: the private key used for signing
-  /// \param message: A custom hex message which is input to the signing.
-  /// \returns the signature, Hex-encoded. On invalid input empty string is returned. Returned object needs to be deleted after use.
-  ffi.Pointer<TWString$1> TWStarkExMessageSignerSignMessage(
-    ffi.Pointer<TWPrivateKey> privateKey,
-    ffi.Pointer<TWString$1> message,
-  ) {
-    return _TWStarkExMessageSignerSignMessage(
-      privateKey,
-      message,
-    );
-  }
-
-  late final _TWStarkExMessageSignerSignMessagePtr = _lookup<
-      ffi.NativeFunction<
-          ffi.Pointer<TWString$1> Function(ffi.Pointer<TWPrivateKey>,
-              ffi.Pointer<TWString$1>)>>('TWStarkExMessageSignerSignMessage');
-  late final _TWStarkExMessageSignerSignMessage =
-      _TWStarkExMessageSignerSignMessagePtr.asFunction<
-          ffi.Pointer<TWString$1> Function(
-              ffi.Pointer<TWPrivateKey>, ffi.Pointer<TWString$1>)>();
-
-  /// Verify signature for a message.
-  ///
-  /// \param pubKey: pubKey that will verify and recover the message from the signature
-  /// \param message: the message signed (without prefix) in hex
-  /// \param signature: in Hex-encoded form.
-  /// \returns false on any invalid input (does not throw), true if the message can be recovered from the signature
-  bool TWStarkExMessageSignerVerifyMessage(
-    ffi.Pointer<TWPublicKey> pubKey,
-    ffi.Pointer<TWString$1> message,
-    ffi.Pointer<TWString$1> signature,
-  ) {
-    return _TWStarkExMessageSignerVerifyMessage(
-      pubKey,
-      message,
-      signature,
-    );
-  }
-
-  late final _TWStarkExMessageSignerVerifyMessagePtr = _lookup<
-      ffi.NativeFunction<
-          ffi.Bool Function(ffi.Pointer<TWPublicKey>, ffi.Pointer<TWString$1>,
-              ffi.Pointer<TWString$1>)>>('TWStarkExMessageSignerVerifyMessage');
-  late final _TWStarkExMessageSignerVerifyMessage =
-      _TWStarkExMessageSignerVerifyMessagePtr.asFunction<
-          bool Function(ffi.Pointer<TWPublicKey>, ffi.Pointer<TWString$1>,
-              ffi.Pointer<TWString$1>)>();
 
   /// Creates an address from a string representation.
   ///
@@ -14959,8 +15045,7 @@ sealed class TWCurve {
   static const TWCurveCurve25519 = 3;
   static const TWCurveNIST256p1 = 4;
   static const TWCurveED25519ExtendedCardano = 5;
-  static const TWCurveStarkex = 6;
-  static const TWCurveNone = 7;
+  static const TWCurveNone = 6;
 }
 
 /// Non-default coin address derivation names (default, unnamed derivations are not included).
@@ -15096,7 +15181,6 @@ sealed class TWPublicKeyType {
   static const TWPublicKeyTypeED25519Blake2b = 5;
   static const TWPublicKeyTypeCURVE25519 = 6;
   static const TWPublicKeyTypeED25519Cardano = 7;
-  static const TWPublicKeyTypeStarkex = 8;
 }
 
 /// Represents a private key.
@@ -15291,6 +15375,9 @@ final class TWDerivationPath extends ffi.Opaque {}
 final class TWDerivationPathIndex extends ffi.Opaque {}
 
 /// Hierarchical Deterministic (HD) Wallet
+///
+/// \note Cardano keys cannot be derived from a wallet with a non-empty BIP39 passphrase (derivation is refused,
+/// i.e. null is returned), because Cardano (Icarus) derivation does not use the passphrase.
 final class TWHDWallet extends ffi.Opaque {}
 
 typedef TWString$1 = ffi.Void;
@@ -15314,8 +15401,6 @@ final class TWDataVector extends ffi.Opaque {}
 final class TWTransactionCompiler extends ffi.Opaque {}
 
 final class TWBiz extends ffi.Opaque {}
-
-final class TWStarkWare extends ffi.Opaque {}
 
 /// Bitcoin SIGHASH type.
 sealed class TWBitcoinSigHashType {
@@ -15387,6 +15472,9 @@ final class TWAsnParser extends ffi.Opaque {}
 
 /// THORChain swap functions
 final class TWTHORChainSwap extends ffi.Opaque {}
+
+/// Solana raw message signing.
+final class TWSolanaMessageSigner extends ffi.Opaque {}
 
 /// Base58 encode / decode functions
 final class TWBase58 extends ffi.Opaque {}
@@ -15524,12 +15612,6 @@ final class TWNEARAccount extends ffi.Opaque {}
 final class TWBitcoinMessageSigner extends ffi.Opaque {}
 
 final class TWMessageSigner extends ffi.Opaque {}
-
-/// StarkEx message signing and verification.
-///
-/// StarkEx and some other wallets support a message signing & verification format, to create a proof (a signature)
-/// that someone has access to the private keys of a specific address.
-final class TWStarkExMessageSigner extends ffi.Opaque {}
 
 /// Chain identifiers for Ethereum-based blockchains, for convenience. Recommended to use the dynamic CoinType.ChainId() instead.
 /// See also TWChainId.

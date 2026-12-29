@@ -1,6 +1,6 @@
 part of '../wallet_core_bindings.dart';
 
-/// THORChain swap functions
+/// Liquid staking functions.
 class TWLiquidStaking {
   TWLiquidStaking._();
 

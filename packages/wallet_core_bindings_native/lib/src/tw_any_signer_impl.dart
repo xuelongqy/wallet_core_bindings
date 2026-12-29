@@ -23,6 +23,15 @@ class TWAnySignerImpl extends TWAnySignerInterface {
   }
 
   @override
+  int signWithPrivateKey(int input, int coin, int key) {
+    return bindings.TWAnySignerSignWithPrivateKey(
+      Pointer.fromAddress(input),
+      coin,
+      Pointer.fromAddress(key),
+    ).address;
+  }
+
+  @override
   int signJSON(int input, int key, int coin) {
     return bindings.TWAnySignerSignJSON(
       Pointer.fromAddress(input),

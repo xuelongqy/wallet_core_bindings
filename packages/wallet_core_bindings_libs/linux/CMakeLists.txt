@@ -1,5 +1,5 @@
-set(LibraryVersion "4.10.0")
-set(ArchiveSha256 "788b129df5e200891c87f9bc1657650ca8019440b4432b3f8c8c18fc0710bc7e")
+set(LibraryVersion "4.11.2")
+set(ArchiveSha256 "59e16d91338ff322b90423c722b59b93fa16a5032de02a8b0e543298c80557d8")
 string(LENGTH "${ArchiveSha256}" ArchiveHashLength)
 if(NOT ArchiveHashLength EQUAL 64 OR NOT ArchiveSha256 MATCHES "^[0-9a-f]+$")
   message(FATAL_ERROR "Wallet Core ${LibraryVersion} Linux archive SHA256 has not been pinned")

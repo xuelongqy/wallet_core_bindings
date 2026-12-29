@@ -212,6 +212,9 @@ void main() {
           Solana.StructuredField(label: 'Purpose\nAnchor', value: 'session'),
         ]),
         Solana.StructuredMessage(fields: [
+          Solana.StructuredField(label: 'Purpose: forged', value: 'session'),
+        ]),
+        Solana.StructuredMessage(fields: [
           Solana.StructuredField(label: '', value: 'session'),
         ]),
       ];

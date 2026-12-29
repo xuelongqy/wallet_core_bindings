@@ -78,9 +78,8 @@ class WalletCoreBindingsNativeImpl extends WalletCoreBindingsInterface {
     publicKey = TWPublicKeyImpl(_bindings);
     segwitAddress = TWSegwitAddressImpl(_bindings);
     solanaAddress = TWSolanaAddressImpl(_bindings);
+    solanaMessageSigner = TWSolanaMessageSignerImpl(_bindings);
     solanaTransaction = TWSolanaTransactionImpl(_bindings);
-    starkExMessageSigner = TWStarkExMessageSignerImpl(_bindings);
-    starkWare = TWStarkWareImpl(_bindings);
     storedKey = TWStoredKeyImpl(_bindings);
     string = TWStringImpl(_bindings);
     tezosMessageSigner = TWTezosMessageSignerImpl(_bindings);

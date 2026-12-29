@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:fixnum/fixnum.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wallet_core_bindings/wallet_core_bindings.dart';
 import 'package:wallet_core_bindings/proto/Solana.pb.dart' as Solana;
@@ -32,6 +35,33 @@ void main() {
         output.signature,
         '2iBZ6zrQRKHcbD8NWmm552gU5vGvh1dk3XV4jxnyEdRKm8up8AeQk1GFr9pJokSmchw7i9gMtNyFBdDt8tBxM1cG',
       );
+    });
+
+    test('Raw signing refuses transaction messages', () {
+      final key = TWPrivateKey.createWithData(
+          Uint8List.fromList(List.filled(32, 0x46)));
+      for (final v0 in [false, true]) {
+        final input = Solana.SigningInput(
+          recentBlockhash: '8oFmGuWUpsy8h8WP8AXTp3yhcLt4gQJRG5GxNcK7jfhX',
+          v0Msg: v0,
+          transferTransaction: Solana.Transfer(
+            recipient: 'EN2sCsJ1WDV8UFqsiTXHcUPUxQ4juE71eCknHYYMifkd',
+            value: Int64(42000),
+          ),
+        );
+        final output = Solana.SigningOutput.fromBuffer(
+          TWAnySigner.signWithPrivateKey(input.writeToBuffer(), coin, key)!,
+        );
+        expect(output.error, Common.SigningError.OK);
+        final bytes = TWBase58.decodeNoCheck(output.unsignedTx)!;
+        expect(TWSolanaTransaction.isTransactionMessage(bytes), isTrue);
+        expect(TWSolanaMessageSigner.signMessage(key, bytes), isNull);
+
+        final padded = Uint8List.fromList([...bytes, 0]);
+        expect(TWSolanaTransaction.isTransactionMessage(padded), isFalse);
+        expect(TWSolanaMessageSigner.signMessage(key, padded),
+            key.sign(padded, TWCurve.ED25519));
+      }
     });
 
     test('Verify', () {

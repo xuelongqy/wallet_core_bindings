@@ -5,7 +5,11 @@ final _twHDWalletFinalizer = Finalizer<int>((int token) {
   _hdWalletImpl.delete(token);
 });
 
-/// Hierarchical Deterministic (HD) Wallet
+/// Hierarchical Deterministic (HD) Wallet.
+///
+/// Cardano derivation requires an empty BIP39 passphrase. If Wallet Core
+/// refuses a derivation, the request throws instead of returning an unusable
+/// key or address.
 class TWHDWallet extends TWObjectFinalizable {
   TWHDWallet.fromPointer(
     super.pointer, {
@@ -114,11 +118,23 @@ class TWHDWallet extends TWObjectFinalizable {
   Uint8List get entropy =>
       TWData.fromPointer(_hdWalletImpl.entropy(_pointer)).bytes()!;
 
+  static TWPrivateKey _derivedKey(int pointer) {
+    if (pointer == 0) {
+      throw StateError('Wallet Core refused private key derivation');
+    }
+    return TWPrivateKey.fromPointer(pointer);
+  }
+
+  static String _derivedString(int pointer) =>
+      TWString.fromPointer(pointer).value ??
+      (throw StateError(
+          'Wallet Core refused address or extended key derivation'));
+
   /// Returns master key.
   ///
   /// \param [curve]  a curve
-  TWPrivateKey getMasterKey(TWCurve curve) => TWPrivateKey.fromPointer(
-      _hdWalletImpl.getMasterKey(_pointer, curve.value));
+  TWPrivateKey getMasterKey(TWCurve curve) =>
+      _derivedKey(_hdWalletImpl.getMasterKey(_pointer, curve.value));
 
   /// Generates the default private key for the specified coin, using default derivation.
   ///
@@ -126,17 +142,16 @@ class TWHDWallet extends TWObjectFinalizable {
   /// \see TWHDWalletGetKeyDerivation
   /// \param [coin] a coin type
   /// \return return the default private key for the specified coin
-  TWPrivateKey getKeyForCoin(TWCoinType coin) => TWPrivateKey.fromPointer(
-      _hdWalletImpl.getKeyForCoin(_pointer, coin.value));
+  TWPrivateKey getKeyForCoin(TWCoinType coin) =>
+      _derivedKey(_hdWalletImpl.getKeyForCoin(_pointer, coin.value));
 
   /// Generates the default address for the specified coin (without exposing intermediary private key), default derivation.
   ///
   /// \see TWHDWalletGetAddressDerivation
   /// \param [coin] a coin type
   /// \return return the default address for the specified coin as a non-null TWString
-  String getAddressForCoin(TWCoinType coin) => TWString.fromPointer(
-          _hdWalletImpl.getAddressForCoin(_pointer, coin.value))
-      .value!;
+  String getAddressForCoin(TWCoinType coin) =>
+      _derivedString(_hdWalletImpl.getAddressForCoin(_pointer, coin.value));
 
   /// Generates the default address for the specified coin and derivation (without exposing intermediary private key).
   ///
@@ -145,9 +160,8 @@ class TWHDWallet extends TWObjectFinalizable {
   /// \param [derivation] a (custom) derivation to use
   /// \return return the default address for the specified coin as a non-null TWString
   String getAddressDerivation(TWCoinType coin, TWDerivation derivation) =>
-      TWString.fromPointer(_hdWalletImpl.getAddressDerivation(
-              _pointer, coin.value, derivation.value))
-          .value!;
+      _derivedString(_hdWalletImpl.getAddressDerivation(
+          _pointer, coin.value, derivation.value));
 
   /// Generates the private key for the specified derivation path.
   ///
@@ -157,7 +171,7 @@ class TWHDWallet extends TWObjectFinalizable {
   /// \param [derivationPath]  a non-null derivation path
   /// \return The private key for the specified derivation path/coin
   TWPrivateKey getKey(TWCoinType coin, String derivationPath) =>
-      TWPrivateKey.fromPointer(_hdWalletImpl.getKey(
+      _derivedKey(_hdWalletImpl.getKey(
         _pointer,
         coin.value,
         TWString(derivationPath).pointer,
@@ -171,7 +185,7 @@ class TWHDWallet extends TWObjectFinalizable {
   /// \param [derivation] a (custom) derivation to use
   /// \return The private key for the specified derivation path/coin
   TWPrivateKey getKeyDerivation(TWCoinType coin, TWDerivation derivation) =>
-      TWPrivateKey.fromPointer(_hdWalletImpl.getKeyDerivation(
+      _derivedKey(_hdWalletImpl.getKeyDerivation(
         _pointer,
         coin.value,
         derivation.value,
@@ -183,7 +197,7 @@ class TWHDWallet extends TWObjectFinalizable {
   /// \param [derivationPath] a non-null derivation path
   /// \return The private key for the specified derivation path/curve
   TWPrivateKey getKeyByCurve(TWCurve curve, String derivationPath) =>
-      TWPrivateKey.fromPointer(_hdWalletImpl.getKeyByCurve(
+      _derivedKey(_hdWalletImpl.getKeyByCurve(
         _pointer,
         curve.value,
         TWString(derivationPath).pointer,
@@ -204,7 +218,7 @@ class TWHDWallet extends TWObjectFinalizable {
     required int change,
     required int address,
   }) =>
-      TWPrivateKey.fromPointer(_hdWalletImpl.getDerivedKey(
+      _derivedKey(_hdWalletImpl.getDerivedKey(
         _pointer,
         coin.value,
         account,
@@ -223,12 +237,12 @@ class TWHDWallet extends TWObjectFinalizable {
     required TWCoinType coin,
     required TWHDVersion version,
   }) =>
-      TWString.fromPointer(_hdWalletImpl.getExtendedPrivateKey(
+      _derivedString(_hdWalletImpl.getExtendedPrivateKey(
         _pointer,
         purpose.value,
         coin.value,
         version.value,
-      )).value!;
+      ));
 
   /// Returns the extended public key (for default 0 account).
   ///
@@ -241,12 +255,12 @@ class TWHDWallet extends TWObjectFinalizable {
     required TWCoinType coin,
     required TWHDVersion version,
   }) =>
-      TWString.fromPointer(_hdWalletImpl.getExtendedPublicKey(
+      _derivedString(_hdWalletImpl.getExtendedPublicKey(
         _pointer,
         purpose.value,
         coin.value,
         version.value,
-      )).value!;
+      ));
 
   /// Returns the extended private key, for custom account.
   ///
@@ -263,14 +277,14 @@ class TWHDWallet extends TWObjectFinalizable {
     required TWHDVersion version,
     required int account,
   }) =>
-      TWString.fromPointer(_hdWalletImpl.getExtendedPrivateKeyAccount(
+      _derivedString(_hdWalletImpl.getExtendedPrivateKeyAccount(
         _pointer,
         purpose.value,
         coin.value,
         derivation.value,
         version.value,
         account,
-      )).value!;
+      ));
 
   /// Returns the extended public key, for custom account.
   ///
@@ -287,14 +301,14 @@ class TWHDWallet extends TWObjectFinalizable {
     required TWHDVersion version,
     required int account,
   }) =>
-      TWString.fromPointer(_hdWalletImpl.getExtendedPublicKeyAccount(
+      _derivedString(_hdWalletImpl.getExtendedPublicKeyAccount(
         _pointer,
         purpose.value,
         coin.value,
         derivation.value,
         version.value,
         account,
-      )).value!;
+      ));
 
   /// Returns the extended private key (for default 0 account with derivation).
   ///
@@ -309,13 +323,13 @@ class TWHDWallet extends TWObjectFinalizable {
     required TWDerivation derivation,
     required TWHDVersion version,
   }) =>
-      TWString.fromPointer(_hdWalletImpl.getExtendedPrivateKeyDerivation(
+      _derivedString(_hdWalletImpl.getExtendedPrivateKeyDerivation(
         _pointer,
         purpose.value,
         coin.value,
         derivation.value,
         version.value,
-      )).value!;
+      ));
 
   /// Returns the extended public key (for default 0 account with derivation).
   ///
@@ -330,13 +344,13 @@ class TWHDWallet extends TWObjectFinalizable {
     required TWDerivation derivation,
     required TWHDVersion version,
   }) =>
-      TWString.fromPointer(_hdWalletImpl.getExtendedPublicKeyDerivation(
+      _derivedString(_hdWalletImpl.getExtendedPublicKeyDerivation(
         _pointer,
         purpose.value,
         coin.value,
         derivation.value,
         version.value,
-      )).value!;
+      ));
 
   /// Computes the public key from an extended public key representation.
   ///

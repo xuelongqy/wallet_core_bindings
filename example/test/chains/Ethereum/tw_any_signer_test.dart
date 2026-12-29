@@ -11,6 +11,31 @@ void main() {
   group('TWEthereumSigner', () {
     const coin = TWCoinType.Ethereum;
 
+    test('SignWithPrivateKey rejects a second key in the input', () {
+      final key = TWPrivateKey.createWithData(
+          Uint8List.fromList(List.filled(32, 0x46)));
+      final input = Ethereum.SigningInput(
+        chainId: intToBytes(1),
+        nonce: intToBytes(9),
+        gasPrice: intToBytes(20000000000),
+        gasLimit: intToBytes(21000),
+        toAddress: '0x3535353535353535353535353535353535353535',
+        transaction: Ethereum.Transaction(
+          transfer: Ethereum.Transaction_Transfer(
+            amount: bigIntStringToBytes('1000000000000000000'),
+          ),
+        ),
+      );
+      final signed =
+          TWAnySigner.signWithPrivateKey(input.writeToBuffer(), coin, key);
+      expect(Ethereum.SigningOutput.fromBuffer(signed!).encoded, isNotEmpty);
+
+      input.privateKey = key.data;
+      expect(signed, TWAnySigner.sign(input.writeToBuffer(), coin));
+      expect(TWAnySigner.signWithPrivateKey(input.writeToBuffer(), coin, key),
+          isNull);
+    });
+
     test('Sign', () {
       // from http://thetokenfactory.com/#/factory
       // https://etherscan.io/tx/0x63879f20909a315bcffe629bc03b20e5bc65ba2a377bd7152e3b69c4bd4cd6cc

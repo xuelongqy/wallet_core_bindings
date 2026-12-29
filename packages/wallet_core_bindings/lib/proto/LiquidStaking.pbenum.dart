@@ -110,6 +110,8 @@ class StatusCode extends $pb.ProtobufEnum {
   static const StatusCode ERROR_OPERATION_NOT_SUPPORTED_BY_PROTOCOL =
       StatusCode._(
           5, _omitEnumNames ? '' : 'ERROR_OPERATION_NOT_SUPPORTED_BY_PROTOCOL');
+  static const StatusCode ERROR_INVALID_SMART_CONTRACT_ADDRESS = StatusCode._(
+      6, _omitEnumNames ? '' : 'ERROR_INVALID_SMART_CONTRACT_ADDRESS');
 
   static const $core.List<StatusCode> values = <StatusCode>[
     OK,
@@ -118,10 +120,11 @@ class StatusCode extends $pb.ProtobufEnum {
     ERROR_SMART_CONTRACT_ADDRESS_NOT_SET,
     ERROR_INPUT_PROTO_DESERIALIZATION,
     ERROR_OPERATION_NOT_SUPPORTED_BY_PROTOCOL,
+    ERROR_INVALID_SMART_CONTRACT_ADDRESS,
   ];
 
   static final $core.List<StatusCode?> _byValue =
-      $pb.ProtobufEnum.$_initByValueList(values, 5);
+      $pb.ProtobufEnum.$_initByValueList(values, 6);
   static StatusCode? valueOf($core.int value) =>
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 

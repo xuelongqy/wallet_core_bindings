@@ -2917,7 +2917,8 @@ class StructuredField extends $pb.GeneratedMessage {
       $pb.GeneratedMessage.$_defaultFor<StructuredField>(create);
   static StructuredField? _defaultInstance;
 
-  /// Rendered before ": ". Must not be empty, and must carry no control character.
+  /// Rendered before ": ". Must not be empty, must not contain ':' (so a rendered line splits
+  /// uniquely at its first colon), and must carry no control character.
   @$pb.TagNumber(1)
   $core.String get label => $_getSZ(0);
   @$pb.TagNumber(1)

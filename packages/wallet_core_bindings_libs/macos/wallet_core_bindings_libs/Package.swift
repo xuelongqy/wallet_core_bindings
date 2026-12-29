@@ -12,8 +12,8 @@ let package = Package(
         .target(name: "wallet_core_bindings_libs", dependencies: ["TrustWalletCore"]),
         .binaryTarget(
             name: "TrustWalletCore",
-            url: "https://github.com/xuelongqy/wallet-core/releases/download/4.10.0/TrustWalletCore-macos.xcframework.zip",
-            checksum: "6f532d9d073b86c0807156308a20109ed399c1ef2e986751676706027b41b12b"
+            url: "https://github.com/xuelongqy/wallet-core/releases/download/4.11.2/TrustWalletCore-macos.xcframework.zip",
+            checksum: "80d8c36489ef10699754093ab0e4af31be9d586090203651e5c5eb12bf241245"
         )
     ]
 )
