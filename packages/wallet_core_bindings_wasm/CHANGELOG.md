@@ -1,3 +1,7 @@
+## 4.11.2
+
+ - **FEAT**: Sync wallet-core 4.11.2.
+
 ## 4.10.0
 
  - **FEAT**: Sync wallet-core 4.10.0.
