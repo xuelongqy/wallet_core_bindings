@@ -3,6 +3,28 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## 2026-12-29
+
+### Changes
+
+---
+
+Packages with breaking changes:
+
+ - [`wallet_core_bindings` - `v4.11.2`](#wallet_core_bindings---v4112)
+
+Packages with other changes:
+
+ - There are no other changes in this release.
+
+---
+
+#### `wallet_core_bindings` - `v4.11.2`
+
+ - **FEAT**: Sync wallet-core 4.11.2.
+ - **BREAKING** **FEAT**(wallet_core_bindings): Remove StarkWare, StarkEx and Immutable X signing APIs and reject unsupported Cardano derivation.
+
+
 ## 2026-11-26
 
 ### Changes

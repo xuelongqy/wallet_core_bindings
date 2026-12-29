@@ -1,3 +1,10 @@
+## 4.11.2
+
+> Note: This release has breaking changes.
+
+ - **FEAT**: Sync wallet-core 4.11.2.
+ - **BREAKING** **FEAT**(wallet_core_bindings): Remove StarkWare, StarkEx and Immutable X signing APIs and reject unsupported Cardano derivation.
+
 ## 4.10.0
 
 > Note: This release has breaking changes.
